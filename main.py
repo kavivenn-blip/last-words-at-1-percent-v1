@@ -31,6 +31,10 @@ def main():
             f"entry text is {len(TEXT)} characters; gate allows 1-{MAX_CHARS}"
         )
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    # The gate reads /output as any user: the folder must be 0755 and the
+    # file 0644 (platform-makefun G1/G15). makedirs alone inherits the
+    # caller's umask, which measured 770 in our replication run.
+    os.chmod(os.path.dirname(OUTPUT_PATH), 0o755)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
         f.write(TEXT)
     os.chmod(OUTPUT_PATH, 0o644)
